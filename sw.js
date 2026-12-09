@@ -1,5 +1,5 @@
 /* 오프라인 캐시: 앱 파일을 캐시해 두고, 네트워크가 되면 최신 파일로 갱신 */
-const CACHE = 'fitlog-v1';
+const CACHE = 'fitlog-v2';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'js/data.js', 'js/store.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

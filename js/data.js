@@ -29,8 +29,9 @@ const DEFAULT_EXERCISES = [
   // 코어
   ['plank', '플랭크 (초)', '코어'], ['hlr', '행잉 레그 레이즈', '코어'], ['crunch', '크런치', '코어'],
   ['cable-crunch', '케이블 크런치', '코어'], ['ab-roll', '앱 롤아웃', '코어'],
-  // 유산소 (웨이트 세션 중 마무리 유산소 등)
-  ['row-erg', '로잉머신 (분)', '유산소'], ['bike', '실내 자전거 (분)', '유산소'], ['stairs', '천국의 계단 (분)', '유산소'],
+  // 유산소 (웨이트 세션 중 마무리 유산소 등) → kg/횟수 대신 '분'으로 기록
+  ['treadmill', '트레드밀', '유산소'], ['row-erg', '로잉머신', '유산소'], ['bike', '실내 자전거', '유산소'],
+  ['stairs', '천국의 계단', '유산소'], ['elliptical', '일립티컬', '유산소'], ['jump-rope', '줄넘기', '유산소'],
 ].map(([id, name, category]) => ({ id, name, category, custom: false }));
 
 // 세트 x 횟수 축약 헬퍼
@@ -90,3 +91,27 @@ const PRESET_ROUTINES = [
     desc: '느리고 길게. 주 1회, 지난주보다 10% 이내로만 늘리기.',
     run: { targetKm: 10, targetMin: 70 } },
 ];
+
+// 웨이트·러닝 외 종목 (기타 운동). met = [가볍게, 보통, 격하게] (Compendium of Physical Activities 기준 근사값)
+// dist: 거리 단위 (없으면 거리 입력 칸 숨김)
+const DEFAULT_SPORTS = [
+  { name: '수영', icon: '🏊', met: [6.0, 8.3, 10.0], dist: 'm' },
+  { name: '배드민턴', icon: '🏸', met: [4.5, 5.5, 7.0] },
+  { name: '테니스', icon: '🎾', met: [5.0, 7.3, 8.0] },
+  { name: '탁구', icon: '🏓', met: [3.0, 4.0, 5.0] },
+  { name: '축구·풋살', icon: '⚽', met: [5.0, 7.0, 10.0] },
+  { name: '농구', icon: '🏀', met: [4.5, 6.5, 8.0] },
+  { name: '배구', icon: '🏐', met: [3.0, 4.0, 6.0] },
+  { name: '자전거', icon: '🚴', met: [4.0, 6.8, 10.0], dist: 'km' },
+  { name: '등산', icon: '🥾', met: [5.3, 6.5, 7.8], dist: 'km' },
+  { name: '걷기', icon: '🚶', met: [2.8, 3.5, 5.0], dist: 'km' },
+  { name: '요가', icon: '🧘', met: [2.5, 3.0, 4.0] },
+  { name: '필라테스', icon: '🤸', met: [2.8, 3.0, 4.0] },
+  { name: '클라이밍', icon: '🧗', met: [5.8, 7.5, 8.0] },
+  { name: '골프', icon: '⛳', met: [3.5, 4.3, 4.8] },
+  { name: '복싱', icon: '🥊', met: [5.5, 7.8, 12.0] },
+  { name: '크로스핏', icon: '🔥', met: [5.0, 8.0, 10.0] },
+  { name: '스키·보드', icon: '🎿', met: [4.3, 5.3, 8.0] },
+];
+const CUSTOM_SPORT_MET = [3.5, 5.0, 7.0];
+const INTENSITY = ['가볍게', '보통', '격하게'];

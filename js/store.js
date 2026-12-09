@@ -13,8 +13,9 @@ const DEFAULT_STATE = () => ({
     theme: 'auto',
   },
   customExercises: [],   // {id, name, category, custom:true}
+  customSports: [],      // 직접 추가한 기타 운동 종목 {name, icon, met, dist}
   routines: [],          // 사용자 루틴 {id, type, name, desc, items|run}
-  workouts: [],          // {id, date, type:'weight'|'run', title, memo, ...}
+  workouts: [],          // {id, date, type:'weight'|'run'|'other', title, memo, ...}
   bodyWeights: [],       // {date, kg}
 });
 

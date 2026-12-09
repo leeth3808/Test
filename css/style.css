@@ -9,6 +9,8 @@
   --accent-soft: #ffe7dc;
   --run: #10b981;         /* 러닝 */
   --run-soft: #d6f5ea;
+  --other: #8b5cf6;       /* 기타 운동 */
+  --other-soft: #ede7fe;
   --danger: #ef4444;
   --pr: #f59e0b;
   --radius: 14px;
@@ -26,6 +28,7 @@
     --border: #2b3039;
     --accent-soft: #3a2218;
     --run-soft: #12352a;
+    --other-soft: #2a2145;
     color-scheme: dark;
   }
 }
@@ -38,6 +41,7 @@
   --border: #2b3039;
   --accent-soft: #3a2218;
   --run-soft: #12352a;
+  --other-soft: #2a2145;
   color-scheme: dark;
 }
 
@@ -102,6 +106,7 @@ button { cursor: pointer; }
 }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.run { background: var(--run); border-color: var(--run); color: #fff; }
+.btn.other { background: var(--other); border-color: var(--other); color: #fff; }
 .btn.danger { color: var(--danger); }
 .btn.ghost { background: none; border-color: transparent; }
 .btn.block { width: 100%; padding: 12px; }
@@ -116,6 +121,7 @@ button { cursor: pointer; }
 }
 .chip.weight { background: var(--accent-soft); color: var(--accent); }
 .chip.run { background: var(--run-soft); color: var(--run); }
+.chip.other { background: var(--other-soft); color: var(--other); }
 .chip.pr { background: color-mix(in srgb, var(--pr) 18%, transparent); color: var(--pr); }
 button.chip.on { border-color: var(--text); color: var(--text); }
 
@@ -152,6 +158,7 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .cal-day .dot { width: 6px; height: 6px; border-radius: 50%; }
 .dot.weight { background: var(--accent); }
 .dot.run { background: var(--run); }
+.dot.other { background: var(--other); }
 .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); justify-content: flex-end; margin-top: 6px; }
 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 
@@ -160,6 +167,18 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .log-card .title { font-weight: 700; }
 .log-card ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 .add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.add-row.three { grid-template-columns: repeat(3, 1fr); }
+.add-row.three .btn { padding: 12px 4px; font-size: 14px; }
+
+/* ---------- 기타 운동 종목 선택 ---------- */
+.sport-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sport {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 1px solid var(--border); background: var(--surface); border-radius: 12px;
+  padding: 8px 2px; font-size: 12px; word-break: keep-all;
+}
+.sport span { font-size: 22px; }
+.sport.on { border-color: var(--other); background: var(--other-soft); color: var(--other); font-weight: 700; }
 
 /* ---------- 시트 (모달) ---------- */
 .sheet-backdrop {
