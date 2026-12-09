@@ -483,7 +483,7 @@ function renderWeightEditor() {
         <button class="icon-btn" data-act="ex-del" data-i="${i}" aria-label="삭제">✕</button>
       </div>
       <table class="set-table">
-        <thead><tr><th style="width:36px">세트</th><th>이전</th>${cardio ? '<th colspan="2">시간 (분)</th>' : '<th>kg</th><th>회</th>'}<th style="width:40px">✓</th></tr></thead>
+        <thead><tr><th style="width:36px">세트</th><th>이전</th>${cardio ? '<th colspan="2">시간 (분)</th>' : '<th>kg</th><th>회</th>'}<th style="width:40px">${e.sets.length ? `<button class="check check-all ${e.sets.every((x) => x.done) ? 'on' : ''}" data-act="set-all" data-i="${i}" aria-label="전체 세트 완료" title="전체 세트 완료">✓</button><div class="check-all-label">전체</div>` : '✓'}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div class="row" style="margin-top:8px">
@@ -531,20 +531,45 @@ INPUT['w-date'] = (el) => { if (el.value) { curW().date = el.value; saveW(true);
 INPUT['set-w'] = (el) => { setAt(el).w = toNum(el.value); saveW(); };
 INPUT['set-r'] = (el) => { const v = toNum(el.value); setAt(el).r = v === '' ? '' : Math.round(v); saveW(); };
 
+// 세트 하나를 완료 처리. 비어 있으면 화면의 힌트(이전 기록/목표값)로, 힌트도 없으면 바로 앞 세트 값으로 채움.
+// 횟수(유산소는 분)를 정할 수 없으면 false
+function completeSet(s, row, before) {
+  const wIn = row.querySelector('[data-input="set-w"]'); // 유산소는 무게 칸 없음
+  const rIn = row.querySelector('[data-input="set-r"]');
+  if (wIn && s.w === '' && wIn.placeholder !== 'kg') s.w = toNum(wIn.placeholder);
+  if (s.r === '' && !['회', '분'].includes(rIn.placeholder)) s.r = toNum(rIn.placeholder);
+  if (before && !s.warm) {
+    if (s.w === '' && before.w !== '') s.w = before.w;
+    if (s.r === '' && before.r !== '') s.r = before.r;
+  }
+  if (!(Number(s.r) > 0)) return false;
+  if (s.w === '') s.w = 0; // 맨몸 운동 / 유산소
+  s.done = true;
+  return true;
+}
+// 운동 하나의 세트를 한 번에 완료 / 모두 완료 상태면 전체 해제
+ACT['set-all'] = (el) => {
+  const ex = curW().exercises[+el.dataset.i];
+  if (ex.sets.every((x) => x.done)) { ex.sets.forEach((x) => { x.done = false; }); saveW(true); return; }
+  const rows = el.closest('.ex-block').querySelectorAll('tbody tr');
+  let skipped = 0;
+  ex.sets.forEach((x, j) => {
+    const before = ex.sets.slice(0, j).reverse().find((y) => !y.warm && y.done);
+    if (!x.done && !completeSet(x, rows[j], before)) skipped++;
+  });
+  if (skipped < ex.sets.length) resumeIfFinished(curW());
+  saveW(true);
+  if (skipped) toast(`${isCardio(ex.exId) ? '시간이' : '횟수가'} 비어 있는 ${skipped}세트는 체크하지 않았어요`);
+};
 ACT['set-done'] = (el) => {
   const s = setAt(el);
   if (!s.done) {
-    // 비어 있으면 이전 기록(placeholder)으로 채움
-    const row = el.closest('tr');
-    const wIn = row.querySelector('[data-input="set-w"]'); // 유산소는 무게 칸 없음
-    const rIn = row.querySelector('[data-input="set-r"]');
     const ex = curW().exercises[+el.dataset.i];
     const cardio = isCardio(ex.exId);
-    if (wIn && s.w === '' && wIn.placeholder !== 'kg') s.w = toNum(wIn.placeholder);
-    if (s.r === '' && !['회', '분'].includes(rIn.placeholder)) s.r = toNum(rIn.placeholder);
-    if (!(Number(s.r) > 0)) { toast(cardio ? '시간(분)을 입력해 주세요' : '횟수를 입력해 주세요'); rIn.focus(); return; }
-    if (s.w === '') s.w = 0; // 맨몸 운동 / 유산소
-    s.done = true;
+    const row = el.closest('tr');
+    const j = +el.dataset.j;
+    const before = ex.sets.slice(0, j).reverse().find((y) => !y.warm && y.done);
+    if (!completeSet(s, row, before)) { toast(cardio ? '시간(분)을 입력해 주세요' : '횟수를 입력해 주세요'); row.querySelector('[data-input="set-r"]').focus(); return; }
     resumeIfFinished(curW());
     if (S().settings.autoRest && !s.warm && !cardio) RestTimer.start(ex.rest ?? S().settings.restSeconds);
   } else {

@@ -219,6 +219,9 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
   background: var(--surface-2); font-size: 16px; color: transparent;
 }
 .check.on { background: var(--run); border-color: var(--run); color: #fff; }
+.check.check-all { width: 30px; height: 30px; font-size: 14px; color: var(--muted); }
+.check.check-all.on { color: #fff; }
+.check-all-label { font-size: 10px; color: var(--muted); line-height: 1.2; }
 
 .timer-pill { font-variant-numeric: tabular-nums; font-weight: 700; }
 
