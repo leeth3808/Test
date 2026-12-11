@@ -134,13 +134,13 @@ const ui = {
   statsEx: 'bench',
 };
 
-const TITLES = { calendar: '기록', routines: '루틴', stats: '통계', settings: '설정' };
+const TITLES = { calendar: '기록', feed: '모임 피드', routines: '루틴', stats: '통계', settings: '설정' };
 
 function renderView() {
   $('#view-title').textContent = TITLES[ui.tab];
   $('#topbar-actions').innerHTML = ui.tab === 'calendar'
     ? `<button class="btn sm" data-act="go-today">오늘</button>` : '';
-  const views = { calendar: viewCalendar, routines: viewRoutines, stats: viewStats, settings: viewSettings };
+  const views = { calendar: viewCalendar, feed: () => viewFeed(), routines: viewRoutines, stats: viewStats, settings: viewSettings };
   $('#view').innerHTML = views[ui.tab]();
   document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.tab === ui.tab));
 }
@@ -276,7 +276,8 @@ function viewCalendar() {
       <button class="btn primary block" data-act="add-weight">🏋️ 웨이트</button>
       <button class="btn run block" data-act="add-run">🏃 러닝</button>
       <button class="btn other block" data-act="add-other">🏸 기타 운동</button>
-    </div>`;
+    </div>
+    <button class="btn ghost block small" data-act="watch-open" style="margin-top:6px">⌚ 워치 기록 가져오기</button>`;
 }
 
 function workoutCard(w) {
@@ -288,6 +289,7 @@ function workoutCard(w) {
         <span>💪 ${INTENSITY[w.intensity] || '보통'}</span>
         ${w.distance ? `<span class="num">📏 ${fmtNum(w.distance, 2)}${w.distUnit || ''}</span>` : ''}
         <span class="num">🔥 ${fmtNum(w.calories)} kcal</span>
+        ${w.avgHr ? `<span class="num">❤️ ${w.avgHr}</span>` : ''}
       </div>
       ${w.memo ? `<div class="muted small" style="margin-top:4px">${esc(w.memo)}</div>` : ''}
     </div>`;
@@ -295,12 +297,13 @@ function workoutCard(w) {
   if (w.type === 'run') {
     const pace = w.distanceKm ? w.durationSec / w.distanceKm : 0;
     return `<div class="card log-card" data-act="open-run" data-id="${w.id}">
-      <div class="row between"><span class="title">${esc(w.title || '러닝')}</span><span class="chip run">러닝${w.source === 'gps' ? ' · GPS' : ''}</span></div>
+      <div class="row between"><span class="title">${esc(w.title || '러닝')}</span><span class="chip run">러닝${w.source === 'gps' ? ' · GPS' : w.source === 'watch' ? ' · ⌚' : ''}</span></div>
       <div class="row wrap small" style="margin-top:6px;gap:14px">
         <span><b class="num">${fmtNum(w.distanceKm, 2)}</b> km</span>
         <span class="num">⏱ ${fmtDur(w.durationSec)}</span>
         <span class="num">⚡ ${fmtPace(pace)}/km</span>
         <span class="num">🔥 ${fmtNum(w.calories)} kcal</span>
+        ${w.avgHr ? `<span class="num">❤️ ${w.avgHr}</span>` : ''}
       </div>
       ${w.memo ? `<div class="muted small" style="margin-top:4px">${esc(w.memo)}</div>` : ''}
     </div>`;
@@ -318,7 +321,7 @@ function workoutCard(w) {
       <span class="title">${esc(w.title || '웨이트')}</span>
       <span class="row" style="gap:4px">${prs.length ? `<span class="chip pr">🏆 PR ${prs.length}</span>` : ''}${w.finished ? '' : '<span class="chip">진행 중</span>'}<span class="chip weight">웨이트</span></span>
     </div>
-    <div class="muted small" style="margin-top:4px">${sum.exercises}종목 · ${sum.sets}세트 · 볼륨 ${fmtNum(sum.volume)}kg${w.durationMin ? ` · ${w.durationMin}분 · 🔥 ${fmtNum(weightCalories(w.durationMin))}kcal` : ''}</div>
+    <div class="muted small" style="margin-top:4px">${sum.exercises}종목 · ${sum.sets}세트 · 볼륨 ${fmtNum(sum.volume)}kg${w.durationMin ? ` · ${w.durationMin}분 · 🔥 ${fmtNum(w.watch?.kcal || weightCalories(w.durationMin))}kcal` : ''}${w.watch ? ` · ⌚${w.watch.avgHr ? ` ❤️ ${w.watch.avgHr}` : ''}` : ''}</div>
     ${lines ? `<ul>${lines}</ul>` : ''}
   </div>`;
 }
@@ -506,6 +509,7 @@ function renderWeightEditor() {
     </div>
     <div class="row">
       <button class="btn grow" data-act="w-save-routine" ${w.exercises.length ? '' : 'disabled'}>📋 루틴으로 저장</button>
+      ${myFeed() && weightSummary(w).sets ? `<button class="btn grow" data-act="feed-share-workout" data-id="${w.id}">📣 피드 공유</button>` : ''}
       <button class="btn danger" data-act="w-delete">기록 삭제</button>
     </div>`;
 }
@@ -750,7 +754,7 @@ $('#rest-timer').addEventListener('click', (e) => {
  * 6. 러닝 기록 (직접 입력 / GPS 결과 검토)
  * ===================================================================== */
 let runDraft = null;
-const newRunDraft = (date) => ({ id: null, type: 'run', date, title: '러닝', distanceKm: '', durationSec: 0, calories: '', calManual: false, memo: '', source: 'manual', route: null, splits: null });
+const newRunDraft = (date) => ({ id: null, type: 'run', date, title: '러닝', distanceKm: '', durationSec: 0, calories: '', calManual: false, avgHr: '', memo: '', source: 'manual', route: null, splits: null });
 
 function openRunForm(draft) {
   runDraft = draft;
@@ -786,9 +790,11 @@ function renderRunForm() {
       </div></div>
     <label class="field"><span>칼로리 (kcal) · 비워두면 체중 ${S().settings.bodyWeight}kg 기준 자동 계산</span>
       <input type="number" inputmode="numeric" min="0" value="${d.calManual ? d.calories : ''}" placeholder="${d.calories || '자동'}" data-input="run-calin"></label>
+    <label class="field"><span>평균 심박 (bpm) · 선택</span><input type="number" inputmode="numeric" min="30" max="230" value="${d.avgHr || ''}" placeholder="워치에 나온 평균 심박" data-input="run-hr"></label>
     <label class="field"><span>메모</span><textarea rows="2" data-input="run-memo" placeholder="코스, 컨디션, 신발 등">${esc(d.memo)}</textarea></label>
     ${d.route && d.route.length > 1 ? `<div class="section-title">경로</div>${routeSvg(d.route)}` : ''}
     ${d.splits && d.splits.length ? splitsTable(d.splits) : ''}
+    ${d.id && myFeed() ? `<button class="btn block" data-act="feed-share-workout" data-id="${d.id}" style="margin-top:12px">📣 피드에 공유</button>` : ''}
     ${d.id ? `<button class="btn danger block" data-act="run-delete" style="margin-top:12px">기록 삭제</button>` : ''}`;
 }
 function updateRunDerived() {
@@ -800,6 +806,7 @@ function updateRunDerived() {
 }
 INPUT['run-title'] = (el) => { runDraft.title = el.value; };
 INPUT['run-memo'] = (el) => { runDraft.memo = el.value; };
+INPUT['run-hr'] = (el) => { const v = toNum(el.value); runDraft.avgHr = v === '' ? '' : Math.round(v); };
 INPUT['run-date'] = (el) => { if (el.value) runDraft.date = el.value; };
 INPUT['run-km'] = (el) => { runDraft.distanceKm = toNum(el.value); updateRunDerived(); };
 INPUT['run-t'] = () => {
@@ -821,7 +828,7 @@ ACT['run-save'] = () => {
   const rec = {
     id: d.id || uid(), type: 'run', date: d.date, title: d.title || '러닝', memo: d.memo,
     distanceKm: Number(d.distanceKm), durationSec: d.durationSec, calories: Number(d.calories) || 0,
-    calManual: d.calManual, source: d.source, route: d.route, splits: d.splits,
+    calManual: d.calManual, avgHr: Number(d.avgHr) || '', source: d.source, route: d.route, splits: d.splits,
     createdAt: d.createdAt || Date.now(), finished: true,
   };
   const i = S().workouts.findIndex((w) => w.id === rec.id);
@@ -1032,7 +1039,9 @@ function renderOtherForm() {
     ${sp?.dist ? `<label class="field"><span>거리 (${sp.dist}) · 선택</span><input type="number" inputmode="decimal" step="any" min="0" value="${d.distance}" placeholder="${sp.dist === 'm' ? '예: 1000' : '예: 12.5'}" data-input="o-dist"></label>` : ''}
     <label class="field"><span>칼로리 (kcal) · 비워두면 체중 ${S().settings.bodyWeight}kg·강도 기준 자동 계산</span>
       <input type="number" inputmode="numeric" min="0" value="${d.calManual ? d.calories : ''}" placeholder="${d.calories || '자동'}" data-input="o-calin"></label>
+    <label class="field"><span>평균 심박 (bpm) · 선택</span><input type="number" inputmode="numeric" min="30" max="230" value="${d.avgHr || ''}" placeholder="워치에 나온 평균 심박" data-input="o-hr"></label>
     <label class="field"><span>메모</span><textarea rows="2" data-input="o-memo" placeholder="함께한 사람, 장소, 컨디션 등">${esc(d.memo)}</textarea></label>
+    ${d.id && myFeed() ? `<button class="btn block" data-act="feed-share-workout" data-id="${d.id}" style="margin-bottom:8px">📣 피드에 공유</button>` : ''}
     ${d.id ? `<button class="btn danger block" data-act="o-delete">기록 삭제</button>` : ''}`
     : '<p class="muted small" style="text-align:center;margin-top:14px">어떤 운동을 했는지 골라 주세요</p>'}`;
 }
@@ -1068,6 +1077,7 @@ INPUT['o-t'] = () => {
 INPUT['o-date'] = (el) => { if (el.value) otherDraft.date = el.value; };
 INPUT['o-dist'] = (el) => { otherDraft.distance = toNum(el.value); };
 INPUT['o-memo'] = (el) => { otherDraft.memo = el.value; };
+INPUT['o-hr'] = (el) => { const v = toNum(el.value); otherDraft.avgHr = v === '' ? '' : Math.round(v); };
 INPUT['o-calin'] = (el) => {
   const v = toNum(el.value);
   otherDraft.calManual = v !== '';
@@ -1082,7 +1092,7 @@ ACT['o-save'] = () => {
   const rec = {
     id: d.id || uid(), type: 'other', date: d.date, title: d.sport, sport: d.sport, icon: d.icon,
     durationMin: Number(d.durationMin), intensity: d.intensity, distance: d.distance === '' ? '' : Number(d.distance), distUnit: d.distUnit,
-    calories: Number(d.calories) || 0, calManual: d.calManual, memo: d.memo, createdAt: d.createdAt || Date.now(), finished: true,
+    calories: Number(d.calories) || 0, calManual: d.calManual, avgHr: Number(d.avgHr) || '', memo: d.memo, createdAt: d.createdAt || Date.now(), finished: true,
   };
   const i = S().workouts.findIndex((w) => w.id === rec.id);
   if (i >= 0) S().workouts[i] = rec; else S().workouts.push(rec);
@@ -1453,6 +1463,12 @@ function viewSettings() {
       <label class="field" style="margin:0"><span>화면 테마</span><select data-change="set-theme">
         ${[['auto', '시스템 설정 따름'], ['light', '라이트'], ['dark', '다크']].map(([v, l]) => `<option value="${v}" ${st.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </div>
+
+    <div class="section-title">모임 피드</div>
+    <div class="card">${feedSettingsCard()}</div>
+
+    <div class="section-title">워치 연동</div>
+    <div class="card"><button class="btn block" data-act="watch-open">⌚ 워치 기록 가져오기 (파일 · 단축어)</button></div>
 
     <div class="section-title">내가 만든 운동 (${custom.length})</div>
     <div class="card">${custom.map((e) => `<div class="row between small" style="padding:6px 0"><span>${esc(e.name)} <span class="muted">${e.category}</span></span><button class="icon-btn" data-act="del-custom" data-id="${e.id}">✕</button></div>`).join('') || '<div class="muted small">운동 선택 화면에서 새 운동을 만들 수 있어요</div>'}</div>

@@ -1,7 +1,7 @@
 /* 오프라인 캐시: 앱 파일을 캐시해 두고, 네트워크가 되면 최신 파일로 갱신 */
-const CACHE = 'fitlog-v3';
+const CACHE = 'fitlog-v4';
 const ASSETS = [
-  './', 'index.html', 'css/style.css', 'js/data.js', 'js/store.js', 'js/app.js',
+  './', 'index.html', 'css/style.css', 'js/data.js', 'js/store.js', 'js/firebase-config.js', 'js/app.js', 'js/feed.js', 'js/importer.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

@@ -75,7 +75,7 @@ button { cursor: pointer; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-b));
   padding-bottom: var(--safe-b);
   background: var(--surface); border-top: 1px solid var(--border);
@@ -269,3 +269,32 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
   background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
   font-size: 14px; max-width: 90vw; text-align: center;
 }
+
+/* ---------- 모임 피드 ---------- */
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; color: #fff; font-weight: 700;
+}
+.post .post-text { margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+.post-workout {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); border-left: 4px solid var(--muted);
+}
+.post-workout.weight { border-left-color: var(--accent); }
+.post-workout.run { border-left-color: var(--run); }
+.post-workout.other { border-left-color: var(--other); }
+.post-workout ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.post-photo { display: block; width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; margin-top: 10px; }
+.post-actions { display: flex; gap: 8px; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.post-actions button { flex: 1; border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+.post-actions button.on { color: var(--accent); background: var(--accent-soft); }
+.mood-btn { width: 44px; height: 44px; font-size: 22px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.mood-btn.on { border-color: var(--accent); background: var(--accent-soft); }
+.pick-workout {
+  display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+}
+.pick-workout.on { border-color: var(--accent); background: var(--accent-soft); }
+.comment { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.guide { padding-left: 20px; line-height: 1.7; }
+.guide code { display: block; margin: 6px 0; padding: 8px; border-radius: 8px; background: var(--surface-2); font-size: 12px; word-break: break-all; }
