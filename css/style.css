@@ -248,7 +248,7 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .chart text { fill: var(--muted); font-size: 10px; }
 .chart .grid { stroke: var(--border); stroke-width: 1; }
 .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
-.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; white-space: nowrap; color: var(--muted); }
 .seg button.on { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 
 /* ---------- 휴식 타이머 / 토스트 ---------- */

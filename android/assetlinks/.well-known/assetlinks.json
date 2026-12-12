@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.leeth3808.fitlog",
+      "sha256_cert_fingerprints": [
+        "76:4E:93:56:4A:52:CD:AD:22:EA:5F:90:FC:1A:45:70:09:7E:27:2C:4C:68:34:BC:06:67:18:21:0E:00:AD:4E"
+      ]
+    }
+  }
+]

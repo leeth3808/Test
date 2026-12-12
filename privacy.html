@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핏로그 개인정보처리방침</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111827; --fg:#f3f4f6; --muted:#9ca3af; --line:#374151; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.15rem; margin:28px 0 8px; border-top:1px solid var(--line); padding-top:20px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { border:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>핏로그(FitLog) 개인정보처리방침</h1>
+  <p class="muted">시행일: 2026년 12월 12일</p>
+
+  <p>핏로그(이하 "앱")는 운동 기록을 돕는 앱입니다. 앱은 회원가입이 없으며, 운동 기록은 기본적으로 <b>사용자의 기기 안에만</b> 저장됩니다.</p>
+
+  <h2>1. 기기에만 저장되는 정보</h2>
+  <p>운동 기록(세트·무게·횟수, 러닝 거리·시간·페이스·칼로리, 기타 운동), 루틴, 체중, 설정값은 기기의 브라우저 저장소(localStorage)에만 저장되며 서버로 전송되지 않습니다. 앱을 삭제하거나 브라우저 데이터를 지우면 함께 삭제됩니다.</p>
+
+  <h2>2. 위치 정보</h2>
+  <p>러닝 기록 중 "GPS 측정"을 직접 시작한 경우에만 기기의 위치 정보를 사용해 거리와 경로를 계산합니다. 위치 정보는 기기에만 저장되며, 사용자가 피드에 직접 공유하지 않는 한 외부로 전송되지 않습니다.</p>
+
+  <h2>3. 모임 피드를 사용할 때 처리되는 정보</h2>
+  <p>피드는 사용자가 모임에 참여한 경우에만 동작하며, 아래 정보가 Google Firebase(Firestore) 서버에 저장됩니다.</p>
+  <table>
+    <tr><th>항목</th><th>목적</th><th>보관 기간</th></tr>
+    <tr><td>익명 사용자 ID(Firebase 익명 인증)</td><td>내 글·댓글 구분, 권한 확인</td><td>모임 탈퇴 또는 삭제 요청 시까지</td></tr>
+    <tr><td>닉네임, 모임 코드</td><td>모임 멤버 표시</td><td>모임 탈퇴 시 삭제</td></tr>
+    <tr><td>직접 공유한 글·사진·운동 요약, 좋아요, 댓글</td><td>모임 내 근황 공유</td><td>작성자가 삭제할 때까지</td></tr>
+  </table>
+  <p>피드에 올리는 내용은 <b>사용자가 "공유" 버튼을 눌렀을 때만</b> 전송되며, 같은 모임 코드를 가진 멤버만 볼 수 있습니다.</p>
+
+  <h2>4. 워치 기록 가져오기</h2>
+  <p>사용자가 직접 선택한 GPX/TCX 파일이나 붙여넣은 텍스트는 기기 안에서만 분석되며 서버로 전송되지 않습니다.</p>
+
+  <h2>5. 제3자 제공 및 광고</h2>
+  <p>앱은 개인정보를 판매하거나 광고 목적으로 제3자에게 제공하지 않으며, 광고·분석 SDK를 사용하지 않습니다. 피드 기능의 저장소로 Google Firebase를 이용합니다(<a href="https://firebase.google.com/support/privacy">Firebase 개인정보 보호</a>).</p>
+
+  <h2>6. 삭제 요청</h2>
+  <p>내 글·댓글은 앱에서 직접 삭제할 수 있고, 모임 나가기로 멤버 정보가 삭제됩니다. 그 밖의 삭제 요청은 아래 연락처로 보내 주세요.</p>
+
+  <h2>7. 문의</h2>
+  <p>GitHub 이슈: <a href="https://github.com/leeth3808/Test/issues">github.com/leeth3808/Test/issues</a></p>
+</main>
+</body>
+</html>

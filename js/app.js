@@ -1171,7 +1171,7 @@ function viewRoutines() {
     body = Object.entries(groups).map(([g, rs]) => `<div class="section-title">${esc(g)}</div>${rs.map((r) => routineCard(r, true)).join('')}`).join('');
   }
   return `
-    <div class="row between" style="margin-bottom:8px">
+    <div class="row between" style="margin-bottom:8px; flex-wrap:wrap; gap:8px">
       <div class="seg">
         <button class="${ui.routineSeg === 'preset' ? 'on' : ''}" data-act="routine-seg" data-v="preset">추천 루틴</button>
         <button class="${ui.routineSeg === 'mine' ? 'on' : ''}" data-act="routine-seg" data-v="mine">내 루틴 ${S().routines.length}</button>

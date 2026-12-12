@@ -1,0 +1,48 @@
+{
+  "packageId": "io.github.leeth3808.fitlog",
+  "host": "leeth3808.github.io",
+  "name": "핏로그 - 웨이트·러닝 운동기록",
+  "launcherName": "핏로그",
+  "display": "standalone",
+  "themeColor": "#111318",
+  "themeColorDark": "#111318",
+  "navigationColor": "#111318",
+  "navigationColorDark": "#111318",
+  "navigationDividerColor": "#111318",
+  "navigationDividerColorDark": "#111318",
+  "backgroundColor": "#111318",
+  "enableNotifications": false,
+  "startUrl": "/Test/",
+  "iconUrl": "https://leeth3808.github.io/Test/icons/icon-512.png",
+  "maskableIconUrl": "https://leeth3808.github.io/Test/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./fitlog-upload.keystore",
+    "alias": "fitlog"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://leeth3808.github.io/Test/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://leeth3808.github.io/Test/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
